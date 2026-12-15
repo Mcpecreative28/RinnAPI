@@ -7,6 +7,7 @@ import { apiError, apiSuccess } from "@/lib/api-response";
 import { authenticateApiKey } from "@/lib/api-auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
+import { decryptWebhookSecret } from "@/lib/secrets";
 
 const schema = z.object({ endpoint_id: z.string(), event_type: z.string().min(3).max(100).default("test.ping") });
 
@@ -23,7 +24,10 @@ export async function POST(request: Request) {
   if (!endpoint || endpoint.userId !== auth.userId || !endpoint.active) return apiError("endpoint_not_found", "Webhook endpoint tidak ditemukan atau tidak aktif.", 404);
   if (!(await isPublicHttpsTarget(endpoint.url))) return apiError("invalid_webhook_url", "URL webhook harus HTTPS dan mengarah ke host publik. Perbarui URL endpoint.", 400);
   const payload = JSON.stringify({ id: `evt_${randomUUID()}`, type: parsed.data.event_type, created_at: new Date().toISOString(), data: { object: "test" } });
-  const signature = createHmac("sha256", endpoint.secret).update(payload).digest("hex");
+  let signingSecret: string;
+  try { signingSecret = decryptWebhookSecret(endpoint.secret); }
+  catch { return apiError("webhook_secret_unavailable", "Webhook secret tidak dapat dibaca. Periksa konfigurasi enkripsi server.", 503); }
+  const signature = createHmac("sha256", signingSecret).update(payload).digest("hex");
   try {
     const response = await fetch(endpoint.url, { method: "POST", headers: { "Content-Type": "application/json", "X-RinnAPI-Signature": signature }, body: payload, signal: AbortSignal.timeout(8000), redirect: "manual" });
     await db.insert(webhookDeliveries).values({ id: `whd_${randomUUID().replaceAll("-", "").slice(0, 24)}`, endpointId: endpoint.id, eventType: parsed.data.event_type, payload: JSON.parse(payload), statusCode: response.status, attempts: 1, nextRetryAt: response.ok ? null : new Date(Date.now() + 60_000) });
