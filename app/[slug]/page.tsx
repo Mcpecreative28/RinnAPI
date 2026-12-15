@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const pages: Record<string, { title: string; eyebrow: string; description: string; sections: { title: string; body: string }[]; cta?: string }> = {
   features: { eyebrow: "PLATFORM / CAPABILITIES", title: "Infrastruktur pembayaran yang dapat ditelusuri.", description: "Komponen pembayaran dirancang sebagai satu alur: request, pemrosesan, notifikasi, dan rekonsiliasi.", sections: [{ title: "Satu API surface", body: "Gunakan pola request dan response yang konsisten untuk mengurangi percabangan integrasi." }, { title: "Siklus charge", body: "Setiap charge memiliki identitas, status, waktu pembuatan, dan referensi yang dapat ditelusuri." }, { title: "Event dan webhook", body: "Aplikasi menerima event melalui endpoint terdaftar. Signature dan delivery log menjadi bagian dari kontrak integrasi." }, { title: "Lingkungan test", body: "Uji request dan penanganan error sebelum menghubungkan sistem pembayaran live." }] },
