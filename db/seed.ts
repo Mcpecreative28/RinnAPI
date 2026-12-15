@@ -1,5 +1,5 @@
 import { db } from "./index";
-import { apiKeys, changelogEntries, charges, customers, incidents, statusChecks, statusComponents, users } from "./schema";
+import { changelogEntries, charges, customers, incidents, statusChecks, statusComponents, users } from "./schema";
 
 const demoUserId = "rinnapi_seed_workspace";
 const now = new Date();
