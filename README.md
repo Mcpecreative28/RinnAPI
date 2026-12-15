@@ -33,7 +33,7 @@ Buka http://localhost:3000.
 
 ## Environment
 
-Lihat `.env.example`. `DATABASE_URL` harus berasal dari project Neon milikmu. OAuth credentials opsional saat pengembangan awal. Untuk pendaftaran dengan verifikasi email, isi `RESEND_API_KEY` dan `AUTH_EMAIL_FROM` menggunakan domain pengirim yang sudah diverifikasi di Resend.
+Lihat `.env.example`. `DATABASE_URL` harus berasal dari project Neon milikmu. OAuth credentials opsional saat pengembangan awal. Untuk pendaftaran dengan verifikasi email, isi `RESEND_API_KEY` dan `AUTH_EMAIL_FROM` menggunakan domain pengirim yang sudah diverifikasi di Resend. Untuk membuat webhook, isi `WEBHOOK_SECRET_ENCRYPTION_KEY` dengan 32 byte acak dalam format hex (`openssl rand -hex 32`). Secret webhook baru dienkripsi AES-256-GCM sebelum disimpan.
 
 ## Database
 
@@ -73,4 +73,4 @@ DESIGN.md            Kontrak visual produk
 
 ## Lisensi
 
-Belum ditetapkan. Tambahkan lisensi sebelum distribusi publik.
+MIT. Lihat [`LICENSE`](./LICENSE).
