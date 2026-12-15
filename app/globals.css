@@ -173,3 +173,24 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .changelog-entry h2 { margin: 0 0 15px; font: 400 29px var(--font-display); }
 .changelog-entry p { color: var(--color-ink-soft); font-size: 13px; }
 @media (max-width: 640px) { .status-component { grid-template-columns: minmax(0,1fr) auto; gap: 12px; } .status-bars { grid-column: 1 / -1; grid-row: 2; } .changelog-entry { grid-template-columns: 1fr; gap: 14px; } }
+
+/* Authentication surfaces */
+.auth-page { min-height: calc(100vh - 64px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, .8fr); }
+.auth-aside { display: flex; flex-direction: column; justify-content: center; padding: clamp(36px, 8vw, 110px); background: var(--color-void); color: var(--color-on-void); }
+.auth-aside .display-2 { margin-top: 35px; }
+.auth-aside p { max-width: 48ch; color: var(--color-on-void-soft); font-size: 13px; }
+.auth-main { width: min(100%, 520px); align-self: center; padding: 64px clamp(24px, 6vw, 80px); }
+.auth-panel { margin-top: 35px; }
+.auth-panel form { display: grid; gap: 17px; }
+.auth-panel label { display: grid; gap: 7px; font: 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.auth-panel input { min-height: 48px; padding: 0 13px; background: var(--color-paper-2); border: 1px solid var(--hairline); color: var(--color-ink); font: 13px var(--font-sans); text-transform: none; }
+.auth-panel .button { width: 100%; margin-top: 5px; }
+.auth-error { color: var(--color-err); font-size: 12px; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 25px 0 15px; color: var(--color-ink-soft); font: 9px var(--font-mono); letter-spacing: .1em; }
+.auth-divider::before, .auth-divider::after { content: ""; height: 1px; flex: 1; background: var(--hairline); }
+.auth-social { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.auth-social button { min-height: 44px; border: 1px solid var(--hairline); background: var(--color-paper-2); font-size: 12px; }
+.auth-social button:disabled { opacity: .5; }
+.auth-footnote, .auth-switch { color: var(--color-ink-soft); font-size: 11px; }
+.auth-switch a { color: var(--color-signal); font-weight: 600; }
+@media (max-width: 760px) { .auth-page { grid-template-columns: 1fr; } .auth-aside { padding: 50px 24px; } .auth-aside .display-2 { font-size: 2.8rem; } .auth-main { margin: auto; padding: 50px 24px 70px; } }
