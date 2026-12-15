@@ -10,7 +10,7 @@ const envSchema = z.object({
   GITHUB_CLIENT_SECRET: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   AUTH_EMAIL_FROM: z.string().min(3).optional(),
-  WEBHOOK_SECRET_ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/).optional(),
+  WEBHOOK_SECRET_ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/).optional().or(z.literal("")),
 });
 
 export const env = envSchema.parse({
