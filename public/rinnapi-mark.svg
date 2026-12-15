@@ -1,7 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <title>RinnAPI routing mark</title>
-  <path d="M11 17h15.5c5.2 0 8.1 2.9 8.1 7.3 0 4.3-3.1 7.2-8.1 7.2H18v15.5" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M53 47H37.5c-5.2 0-8.1-2.9-8.1-7.3 0-4.3 3.1-7.2 8.1-7.2H46V17" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M18 17l28 30" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="32" cy="32" r="4.25" fill="currentColor"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <title>RinnAPI — routing mark</title>
+  <defs>
+    <linearGradient id="route" x1="14" y1="12" x2="80" y2="84" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E66A3D"/>
+      <stop offset="1" stop-color="#B9472B"/>
+    </linearGradient>
+  </defs>
+  <path d="M15 25h19c9 0 14 4.7 14 12s-5.2 12-14 12H25v22" stroke="url(#route)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M81 71H62c-9 0-14-4.7-14-12s5.2-12 14-12h9V25" stroke="url(#route)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25 25l46 46" stroke="url(#route)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M34 34l28 28" stroke="#E66A3D" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
+  <circle cx="48" cy="48" r="8" fill="#E66A3D"/>
+  <circle cx="48" cy="48" r="14" stroke="#E66A3D" stroke-width="1.4" opacity=".42"/>
+  <circle cx="15" cy="25" r="3" fill="#E66A3D"/>
+  <circle cx="81" cy="71" r="3" fill="#B9472B"/>
+  <path d="M15 15v-5m-5 5h5M81 81v5m5-5h-5" stroke="#E66A3D" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+  <path d="M8 48h6M82 48h6" stroke="#E66A3D" stroke-width="1.5" stroke-linecap="round" opacity=".4"/>
 </svg>
