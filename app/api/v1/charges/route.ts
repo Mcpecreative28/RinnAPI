@@ -30,6 +30,8 @@ export async function POST(request: Request) {
     if (existingHash !== bodyHash) return apiError("idempotency_conflict", "Idempotency-Key sudah digunakan untuk payload berbeda. Gunakan key baru.", 409);
     return apiSuccess({ id: existing.id, amount: existing.amount, currency: existing.currency, method: existing.method, status: existing.status, qr_url: existing.qrUrl, created_at: existing.createdAt }, 200, { "X-RateLimit-Remaining": String(limit.remaining) });
   }
+  // Fail closed until a real provider adapter is configured; never create a fake pending payment.
+  return apiError("provider_not_configured", "Belum ada payment provider aktif. Charge tidak dibuat dan tidak ada dana yang diproses.", 503);
   const id = `ch_${randomUUID().replaceAll("-", "").slice(0, 24)}`;
   const [created] = await db.insert(charges).values({
     id, userId: auth.userId, customerId: parsed.data.customer_id ?? null,
