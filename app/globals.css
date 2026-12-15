@@ -251,3 +251,5 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .faq-list summary { min-height: 58px; display: flex; align-items: center; cursor: pointer; font-size: 13px; font-weight: 600; }
 .faq-list details p { max-width: 65ch; color: var(--color-ink-soft); font-size: 12px; padding-bottom: 15px; }
 .status-bars { grid-template-columns: repeat(90, minmax(0,1fr)); }
+
+.auth-notice { padding: 12px; background: var(--color-paper-2); color: var(--color-ink); font-size: 12px; }
