@@ -33,7 +33,7 @@ Buka http://localhost:3000.
 
 ## Environment
 
-Lihat `.env.example`. `DATABASE_URL` harus berasal dari project Neon milikmu. OAuth credentials opsional saat pengembangan awal.
+Lihat `.env.example`. `DATABASE_URL` harus berasal dari project Neon milikmu. OAuth credentials opsional saat pengembangan awal. Untuk pendaftaran dengan verifikasi email, isi `RESEND_API_KEY` dan `AUTH_EMAIL_FROM` menggunakan domain pengirim yang sudah diverifikasi di Resend.
 
 ## Database
 
