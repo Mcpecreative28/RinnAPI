@@ -253,3 +253,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .status-bars { grid-template-columns: repeat(90, minmax(0,1fr)); }
 
 .auth-notice { padding: 12px; background: var(--color-paper-2); color: var(--color-ink); font-size: 12px; }
+
+
+.webhook-manager { margin-top: 65px; }
+.webhook-add { display: flex; gap: 10px; margin: 12px 0 6px; }
+.webhook-add input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; background: var(--color-paper-2); border: 1px solid var(--hairline); font: 11px var(--font-mono); }
+.webhook-add .button { min-height: 44px; white-space: nowrap; }
+.webhook-help { margin: 0 0 18px; color: var(--color-ink-soft); font-size: 10px; }
+@media (max-width: 560px) { .webhook-add { flex-direction: column; } }
