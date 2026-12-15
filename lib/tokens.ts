@@ -1,0 +1,16 @@
+export const tokens = {
+  paper: "oklch(0.97 0.008 85)",
+  paper2: "oklch(0.945 0.010 85)",
+  ink: "oklch(0.18 0.012 80)",
+  inkSoft: "oklch(0.42 0.010 80)",
+  void: "oklch(0.14 0.006 80)",
+  void2: "oklch(0.185 0.008 80)",
+  onVoid: "oklch(0.94 0.006 80)",
+  onVoidSoft: "oklch(0.66 0.008 80)",
+  signal: "oklch(0.62 0.22 38)",
+  signalHi: "oklch(0.70 0.20 38)",
+  data: "oklch(0.78 0.11 210)",
+  ok: "oklch(0.72 0.15 150)",
+  warn: "oklch(0.80 0.14 85)",
+  err: "oklch(0.62 0.20 27)",
+} as const;
