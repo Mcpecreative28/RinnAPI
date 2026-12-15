@@ -1,0 +1,27 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { webhookEndpoints } from "@/db/schema";
+import { apiError, apiSuccess } from "@/lib/api-response";
+import { authenticateApiKey } from "@/lib/api-auth";
+import { z } from "zod";
+
+const schema = z.object({ endpoint_id: z.string(), event_type: z.string().min(3).max(100).default("test.ping") });
+
+export async function POST(request: Request) {
+  const auth = await authenticateApiKey(request);
+  if (!auth) return apiError("invalid_api_key", "API key tidak valid atau sudah dicabut. Periksa Authorization Bearer.", 401);
+  const body = await request.json().catch(() => null);
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) return apiError("invalid_request", "Body tidak valid. Sertakan endpoint_id dan event_type.", 400);
+  const [endpoint] = await db.select().from(webhookEndpoints).where(eq(webhookEndpoints.id, parsed.data.endpoint_id)).limit(1);
+  if (!endpoint || endpoint.userId !== auth.userId || !endpoint.active) return apiError("endpoint_not_found", "Webhook endpoint tidak ditemukan atau tidak aktif.", 404);
+  const payload = JSON.stringify({ id: `evt_${crypto.randomUUID()}`, type: parsed.data.event_type, created_at: new Date().toISOString(), data: { object: "test" } });
+  const signature = createHmac("sha256", endpoint.secret).update(payload).digest("hex");
+  try {
+    const response = await fetch(endpoint.url, { method: "POST", headers: { "Content-Type": "application/json", "X-RinnAPI-Signature": signature }, body: payload, signal: AbortSignal.timeout(8000) });
+    return apiSuccess({ delivered: response.ok, status_code: response.status, signature }, 200);
+  } catch {
+    return apiSuccess({ delivered: false, status_code: null, message: "Endpoint tidak merespons. Periksa URL dan coba kembali." }, 200);
+  }
+}
