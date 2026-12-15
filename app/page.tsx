@@ -2,6 +2,8 @@ import Link from "next/link";
 import { count, desc, eq } from "drizzle-orm";
 import { ArrowRight, ArrowUpRight, Code2, GitBranch, LockKeyhole, Network, QrCode, WalletCards } from "lucide-react";
 import { db } from "@/db";
+import { QuickstartTabs } from "@/components/quickstart-tabs";
+import { EndpointExplorer } from "@/components/endpoint-explorer";
 import { charges, changelogEntries, statusChecks } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
@@ -91,7 +93,7 @@ export default async function HomePage() {
       <section className="section-paper" style={{ paddingTop: 0 }}>
         <div className="container-shell quickstart-grid">
           <div><div className="eyebrow">FIRST REQUEST</div><h2 className="display-2" style={{ marginTop: 18 }}>Mulai dengan satu request.</h2><p style={{ maxWidth: "48ch", color: "var(--color-ink-soft)", fontSize: 13 }}>Buat API key test, lalu kirim request charge dari backend milikmu. Secret tidak boleh ditaruh di browser publik.</p><Link href="/docs/intro" className="text-link">Buka quickstart <ArrowRight size={15}/></Link></div>
-          <div className="quickstart-code"><div className="terminal-top"><span>NODE.JS / FETCH</span><span>TEST MODE</span></div><pre><code>{`const response = await fetch(\n  "/api/v1/charges",\n  {\n    method: "POST",\n    headers: {\n      Authorization: "Bearer sk_test_...",\n      "Idempotency-Key": "order_123",\n      "Content-Type": "application/json"\n    },\n    body: JSON.stringify({\n      amount: 125000,\n      currency: "IDR",\n      method: "qris"\n    })\n  }\n);\n\nconst result = await response.json();`}</code></pre></div>
+          <QuickstartTabs/></div>
         </div>
       </section>
 
