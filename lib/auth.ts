@@ -10,6 +10,15 @@ export const auth = betterAuth({
     schema: { user: users, session: sessions, account: accounts, verification: verifications },
   }),
   emailAndPassword: { enabled: true, requireEmailVerification: true },
+  sendVerificationEmail: async ({ user, url }) => {
+    if (!env.RESEND_API_KEY || !env.AUTH_EMAIL_FROM) throw new Error("RESEND_API_KEY dan AUTH_EMAIL_FROM wajib diatur untuk verifikasi email.");
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: env.AUTH_EMAIL_FROM, to: [user.email], subject: "Verifikasi akun RinnAPI", html: `<p>Verifikasi alamat email untuk akun RinnAPI.</p><p><a href="${url}">Verifikasi email</a></p>` }),
+    });
+    if (!response.ok) throw new Error("Pengiriman email verifikasi gagal.");
+  },
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
   socialProviders: {
