@@ -5,8 +5,9 @@ import { Copy, KeyRound, Plus, Trash2, Check } from "lucide-react";
 
 type ApiKey = { id: string; name: string; prefix: string; lastUsedAt: Date | string | null; revokedAt: Date | string | null; createdAt: Date | string };
 type Charge = { id: string; amount: number; currency: string; method: string; status: string; createdAt: Date | string };
+type Delivery = { id: string; eventType: string; statusCode: number | null; attempts: number; createdAt: Date | string };
 
-export function DashboardWorkspace({ initialKeys, recentCharges }: { initialKeys: ApiKey[]; recentCharges: Charge[] }) {
+export function DashboardWorkspace({ initialKeys, recentCharges, recentDeliveries }: { initialKeys: ApiKey[]; recentCharges: Charge[]; recentDeliveries: Delivery[] }) {
   const [keys, setKeys] = useState(initialKeys);
   const [secret, setSecret] = useState("");
   const [busy, setBusy] = useState(false);
@@ -46,6 +47,9 @@ export function DashboardWorkspace({ initialKeys, recentCharges }: { initialKeys
     </section>
     <section className="dashboard-section"><div className="dashboard-section-head"><div><div className="eyebrow">TRANSACTIONS / RECENT</div><h2>Charge terbaru</h2></div></div>
       {recentCharges.length === 0 ? <p className="dashboard-empty">Belum ada charge. Setelah API aktif, transaksi akan muncul di sini.</p> : recentCharges.map(charge => <div className="charge-row" key={charge.id}><div><strong>{charge.id}</strong><small>{charge.method.toUpperCase()} · {new Date(charge.createdAt).toLocaleString("id-ID")}</small></div><div><strong>Rp {charge.amount.toLocaleString("id-ID")}</strong><small data-status={charge.status}>{charge.status}</small></div></div>)}
+    </section>
+    <section className="dashboard-section"><div className="dashboard-section-head"><div><div className="eyebrow">EVENTS / DELIVERY LOG</div><h2>Webhook terbaru</h2></div></div>
+      {recentDeliveries.length === 0 ? <p className="dashboard-empty">Belum ada pengiriman webhook yang tercatat.</p> : recentDeliveries.map(delivery => <div className="charge-row" key={delivery.id}><div><strong>{delivery.eventType}</strong><small>{delivery.id} · {new Date(delivery.createdAt).toLocaleString("id-ID")}</small></div><div><strong>{delivery.statusCode ?? "Failed"}</strong><small>{delivery.attempts} attempt{delivery.attempts === 1 ? "" : "s"}</small></div></div>)}
     </section>
   </div>;
 }
