@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { apiKeys } from "@/db/schema";
 
@@ -10,7 +10,7 @@ export async function authenticateApiKey(request: Request) {
   const key = match[1];
   const hashedKey = createHash("sha256").update(key).digest("hex");
   const [record] = await db.select().from(apiKeys).where(eq(apiKeys.hashedKey, hashedKey)).limit(1);
-  if (!record || record.revokedAt || !isNull(record.revokedAt)) return null;
+  if (!record || record.revokedAt) return null;
   await db.update(apiKeys).set({ lastUsedAt: new Date() }).where(eq(apiKeys.id, record.id));
   return { id: record.id, userId: record.userId, prefix: record.prefix };
 }
