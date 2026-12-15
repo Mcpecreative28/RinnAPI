@@ -94,6 +94,7 @@ export default async function HomePage() {
         <div className="container-shell quickstart-grid">
           <div><div className="eyebrow">FIRST REQUEST</div><h2 className="display-2" style={{ marginTop: 18 }}>Mulai dengan satu request.</h2><p style={{ maxWidth: "48ch", color: "var(--color-ink-soft)", fontSize: 13 }}>Buat API key test, lalu kirim request charge dari backend milikmu. Secret tidak boleh ditaruh di browser publik.</p><Link href="/docs/intro" className="text-link">Buka quickstart <ArrowRight size={15}/></Link></div>
           <QuickstartTabs/>
+        </div>
       </section>
 
       <section className="section-paper" style={{ paddingTop: 0 }}>
