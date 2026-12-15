@@ -25,7 +25,7 @@ test("unknown provider status stays unmapped", () => {
 });
 
 test("verifies the Midtrans SHA-512 notification signature", () => {
-  const signatureSecretKey = "sandbox-server-key";
+  const signatureSecretKey = "sandbox-signature-secret";
   const orderId = "order-123";
   const statusCode = "200";
   const grossAmount = "15000.00";
@@ -34,6 +34,7 @@ test("verifies the Midtrans SHA-512 notification signature", () => {
 });
 
 test("rejects an invalid Midtrans signature", () => {
-  assert.equal(verifyMidtransSignature({ order_id: "order-123", status_code: "200", gross_amount: "15000.00", signature_key: "0".repeat(128) }, "server-key"), false);
-  assert.equal(verifyMidtransSignature({ order_id: "order-123", status_code: "200", gross_amount: "15000.00", signature_key: "invalid" }, "server-key"), false);
+  assert.equal(verifyMidtransSignature({ order_id: "order-123", status_code: "200", gross_amount: "15000.00", signature_key: "0".repeat(128) }, "signature-secret"), false);
+  assert.equal(verifyMidtransSignature({ order_id: "order-123", status_code: "200", gross_amount: "15000.00", signature_key: "invalid" }, "signature-secret"), false);
+  assert.equal(verifyMidtransSignature({ order_id: "order-123", status_code: "200", gross_amount: 15000, signature_key: "0".repeat(128) }, "signature-secret"), false);
 });
