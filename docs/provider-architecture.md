@@ -110,6 +110,7 @@ Keep the raw provider status in a private provider-event record for audit and fu
 ## Secrets and logging
 
 - Provider credentials must be encrypted at rest using envelope encryption or a dedicated secret manager. Never reuse a webhook signing secret as a provider credential key.
+- RinnAPI webhook endpoint secrets use AES-256-GCM at rest. Set `WEBHOOK_SECRET_ENCRYPTION_KEY` to 32 random bytes encoded as 64 hex characters. Existing plaintext secrets are migrated on their next test delivery.
 - Never log authorization headers, API keys, card data, CVV, access tokens, or unredacted provider secrets.
 - Store only the minimum raw request/response fields needed for reconciliation and support. Apply retention limits and access controls.
 - Never accept PAN/CVV directly. Use provider-hosted checkout or provider tokenization for card flows.
