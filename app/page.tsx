@@ -53,9 +53,9 @@ export default async function HomePage() {
               <div><span className="accent">Content-Type:</span> application/json</div>
               <br/>
               <div className="muted">{"{"}</div>
-              <div>&nbsp;&nbsp;"amount": 125000,</div>
-              <div>&nbsp;&nbsp;"currency": "IDR",</div>
-              <div>&nbsp;&nbsp;"method": "qris"</div>
+              <div>&nbsp;&nbsp;&quot;amount&quot;: 125000,</div>
+              <div>&nbsp;&nbsp;&quot;currency&quot;: &quot;IDR&quot;,</div>
+              <div>&nbsp;&nbsp;&quot;method&quot;: &quot;qris&quot;</div>
               <div className="muted">{"}"}</div>
             </div>
             <div className="terminal-result"><span>RESPONSE / EXAMPLE</span><strong>201 CREATED</strong></div>
