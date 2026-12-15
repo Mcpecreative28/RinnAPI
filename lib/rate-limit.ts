@@ -17,11 +17,11 @@ export async function enforceRateLimit(apiKeyId: string) {
   }).returning({ requestCount: rateLimits.requestCount });
   const remaining = Math.max(0, 1000 - (row?.requestCount ?? 1000));
   if ((row?.requestCount ?? 1001) > 1000) {
-    return NextResponse.json({
+    return { response: NextResponse.json({
       data: null,
       error: { code: "rate_limit_exceeded", message: "Batas 1000 request per detik tercapai. Tunggu satu detik sebelum mencoba kembali.", doc_url: "/docs#errors" },
       request_id: `req_${randomUUID().replaceAll("-", "")}`,
-    }, { status: 429, headers: { "X-RateLimit-Remaining": "0", "Retry-After": "1" } });
+    }, { status: 429, headers: { "X-RateLimit-Remaining": "0", "Retry-After": "1" } }), remaining: 0 };
   }
-  return { headers: { "X-RateLimit-Remaining": String(remaining) } };
+  return { response: null, remaining };
 }
