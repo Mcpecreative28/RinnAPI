@@ -30,13 +30,13 @@ export function mapMidtransStatus(transactionStatus: unknown, fraudStatus?: unkn
   }
 }
 
-export function verifyMidtransSignature(notification: MidtransNotification, serverKey: string) {
+export function verifyMidtransSignature(notification: MidtransNotification, signatureSecretKey: string) {
   const orderId = notification.order_id;
   const statusCode = notification.status_code;
   const grossAmount = notification.gross_amount;
   const signature = notification.signature_key;
-  if (!serverKey || typeof orderId !== "string" || typeof statusCode !== "string" || (typeof grossAmount !== "string" && typeof grossAmount !== "number") || typeof signature !== "string" || !/^[a-f0-9]{128}$/i.test(signature)) return false;
-  const expected = createHash("sha512").update(`${orderId}${statusCode}${String(grossAmount)}${serverKey}`).digest();
+  if (!signatureSecretKey || typeof orderId !== "string" || typeof statusCode !== "string" || (typeof grossAmount !== "string" && typeof grossAmount !== "number") || typeof signature !== "string" || !/^[a-f0-9]{128}$/i.test(signature)) return false;
+  const expected = createHash("sha512").update(`${orderId}${statusCode}${String(grossAmount)}${signatureSecretKey}`).digest();
   const received = Buffer.from(signature, "hex");
   return received.length === expected.length && timingSafeEqual(received, expected);
 }
