@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, lt, or } from "drizzle-orm";
 import { db } from "@/db";
 import { charges, customers } from "@/db/schema";
 import { createChargeSchema, listChargesSchema } from "@/lib/validators";
@@ -52,9 +52,9 @@ export async function GET(request: Request) {
   if (parsed.data.starting_after) {
     const [cursor] = await db.select({ createdAt: charges.createdAt }).from(charges).where(and(eq(charges.id, parsed.data.starting_after), eq(charges.userId, auth.userId))).limit(1);
     if (!cursor) return apiError("invalid_request", "starting_after tidak ditemukan untuk akun ini. Gunakan ID charge yang valid.", 400);
-    filters.push(lt(charges.createdAt, cursor.createdAt));
+    filters.push(or(lt(charges.createdAt, cursor.createdAt), and(eq(charges.createdAt, cursor.createdAt), lt(charges.id, parsed.data.starting_after)))!);
   }
-  const rows = await db.select().from(charges).where(and(...filters)).orderBy(desc(charges.createdAt)).limit(parsed.data.limit + 1);
+  const rows = await db.select().from(charges).where(and(...filters)).orderBy(desc(charges.createdAt), desc(charges.id)).limit(parsed.data.limit + 1);
   const hasMore = rows.length > parsed.data.limit;
   const data = rows.slice(0, parsed.data.limit);
   return apiSuccess({ object: "list", data, has_more: hasMore, next_cursor: hasMore ? data.at(-1)?.id ?? null : null }, 200, { "X-RateLimit-Remaining": String(limit.remaining) });
