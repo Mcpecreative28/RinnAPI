@@ -194,3 +194,25 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .auth-footnote, .auth-switch { color: var(--color-ink-soft); font-size: 11px; }
 .auth-switch a { color: var(--color-signal); font-weight: 600; }
 @media (max-width: 760px) { .auth-page { grid-template-columns: 1fr; } .auth-aside { padding: 50px 24px; } .auth-aside .display-2 { font-size: 2.8rem; } .auth-main { margin: auto; padding: 50px 24px 70px; } }
+
+/* Developer dashboard */
+.dashboard-workspace { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 28px; align-items: start; }
+.dashboard-section { min-width: 0; border-top: 1px solid var(--hairline); }
+.dashboard-section-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 18px 0; }
+.dashboard-section-head h2 { margin: 7px 0 0; font: 400 29px var(--font-display); }
+.dashboard-section-head .button { min-height: 40px; padding-inline: 12px; font-size: 10px; }
+.key-row, .charge-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 16px 0; border-top: 1px solid var(--hairline); }
+.key-row > div, .charge-row > div { display: grid; gap: 5px; min-width: 0; }
+.key-row strong, .charge-row strong { font-size: 12px; overflow-wrap: anywhere; }
+.key-row code, .charge-row small { color: var(--color-ink-soft); font: 10px var(--font-mono); overflow-wrap: anywhere; }
+.key-row small { color: var(--color-ink-soft); font-size: 10px; }
+.icon-action { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--hairline); background: transparent; }
+.dashboard-empty { padding: 20px; background: var(--color-paper-2); color: var(--color-ink-soft); font-size: 12px; }
+.dashboard-notice { padding: 12px; background: var(--color-paper-2); font-size: 11px; }
+.secret-reveal { display: flex; align-items: center; gap: 10px; padding: 14px; margin-bottom: 15px; background: var(--color-void); color: var(--color-on-void); }
+.secret-reveal code { min-width: 0; overflow-wrap: anywhere; flex: 1; font: 10px var(--font-mono); }
+.secret-reveal button { width: 40px; height: 40px; display: grid; place-items: center; }
+.charge-row > div:last-child { text-align: right; }
+.charge-row small[data-status="succeeded"] { color: var(--color-ok); }
+.charge-row small[data-status="failed"] { color: var(--color-err); }
+@media (max-width: 760px) { .dashboard-workspace { grid-template-columns: 1fr; } }
