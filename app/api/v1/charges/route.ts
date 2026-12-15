@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { and, desc, eq, lt } from "drizzle-orm";
 import { db } from "@/db";
-import { charges } from "@/db/schema";
+import { charges, customers } from "@/db/schema";
 import { createChargeSchema, listChargesSchema } from "@/lib/validators";
 import { apiError, apiSuccess } from "@/lib/api-response";
 import { authenticateApiKey } from "@/lib/api-auth";
@@ -19,6 +19,10 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = createChargeSchema.safeParse(body);
   if (!parsed.success) return apiError("invalid_request", "Body tidak valid. Periksa amount, currency, method, dan metadata.", 400);
+  if (parsed.data.customer_id) {
+    const [customer] = await db.select({ id: customers.id }).from(customers).where(and(eq(customers.id, parsed.data.customer_id), eq(customers.userId, auth.userId))).limit(1);
+    if (!customer) return apiError("invalid_request", "customer_id tidak ditemukan pada akun ini. Gunakan customer milik workspace yang sama.", 400);
+  }
   const bodyHash = createHash("sha256").update(JSON.stringify(parsed.data)).digest("hex");
   const [existing] = await db.select().from(charges).where(and(eq(charges.userId, auth.userId), eq(charges.idempotencyKey, idempotencyKey))).limit(1);
   if (existing) {
