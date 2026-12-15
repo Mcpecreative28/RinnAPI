@@ -21,7 +21,8 @@ export async function POST(request: Request) {
   if (!parsed.success) return apiError("invalid_request", "Body tidak valid. Sertakan endpoint_id dan event_type.", 400);
   const [endpoint] = await db.select().from(webhookEndpoints).where(eq(webhookEndpoints.id, parsed.data.endpoint_id)).limit(1);
   if (!endpoint || endpoint.userId !== auth.userId || !endpoint.active) return apiError("endpoint_not_found", "Webhook endpoint tidak ditemukan atau tidak aktif.", 404);
-  if (!(await isPublicHttpsTarget(endpoint.url))) return apiError("invalid_webhook_url", "URL webhook harus HTTPS dan mengarah ke host publik. Perbarui URL endpoint.", 400);\n  const payload = JSON.stringify({ id: `evt_${randomUUID()}`, type: parsed.data.event_type, created_at: new Date().toISOString(), data: { object: "test" } });
+  if (!(await isPublicHttpsTarget(endpoint.url))) return apiError("invalid_webhook_url", "URL webhook harus HTTPS dan mengarah ke host publik. Perbarui URL endpoint.", 400);
+  const payload = JSON.stringify({ id: `evt_${randomUUID()}`, type: parsed.data.event_type, created_at: new Date().toISOString(), data: { object: "test" } });
   const signature = createHmac("sha256", endpoint.secret).update(payload).digest("hex");
   try {
     const response = await fetch(endpoint.url, { method: "POST", headers: { "Content-Type": "application/json", "X-RinnAPI-Signature": signature }, body: payload, signal: AbortSignal.timeout(8000), redirect: "manual" });
