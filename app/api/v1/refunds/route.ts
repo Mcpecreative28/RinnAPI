@@ -14,6 +14,7 @@ export async function POST(request: Request) {
   if (!auth) return apiError("invalid_api_key", "API key tidak valid atau sudah dicabut. Periksa Authorization Bearer.", 401);
   const limit = await enforceRateLimit(auth.id);
   if (limit.response) return limit.response;
+  return apiError("provider_not_configured", "Refund dinonaktifkan sampai integrasi provider dan verifikasi refund aktif. Tidak ada refund yang dibuat.", 503);
   const body = await request.json().catch(() => null);
   const parsed = refundSchema.safeParse(body);
   if (!parsed.success) return apiError("invalid_request", "Body refund tidak valid. Periksa charge_id, amount, dan reason.", 400);
