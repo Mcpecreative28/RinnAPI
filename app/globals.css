@@ -151,3 +151,25 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .method-post { color: var(--color-signal); }
 .method-get { color: var(--color-ink-soft); }
 @media (max-width: 760px) { .reference-layout, .explorer-shell { grid-template-columns: minmax(0,1fr); } .explorer-form { padding: 18px; } .explorer-response { padding: 16px; } }
+
+/* Database-backed status and release pages */
+.status-overview { display: grid; gap: 8px; padding: 24px; background: var(--color-paper-2); border: 1px solid var(--hairline); margin-bottom: 35px; }
+.status-overview strong { font: 400 26px var(--font-display); }
+.status-overview p, .status-component p, .incident-row p { color: var(--color-ink-soft); font-size: 12px; margin: 0; }
+.status-component { display: grid; grid-template-columns: minmax(180px, .8fr) minmax(160px, 1.5fr) 90px; align-items: center; gap: 25px; padding: 22px 0; border-bottom: 1px solid var(--hairline); }
+.status-component h2 { margin: 0 0 5px; font: 400 22px var(--font-display); }
+.status-bars { display: grid; grid-template-columns: repeat(30, minmax(0,1fr)); gap: 3px; }
+.status-bars span { height: 27px; background: var(--color-ok); }
+.status-bars span[data-state="degraded"] { background: var(--color-warn); }
+.status-bars span[data-state="down"] { background: var(--color-err); }
+.status-value { text-align: right; font: 12px var(--font-mono); font-variant-numeric: tabular-nums; }
+.incident-row { padding: 18px 0; border-bottom: 1px solid var(--hairline); }
+.incident-row strong { font-size: 13px; }
+.incident-row p { margin: 6px 0; }
+.incident-row small { color: var(--color-ink-soft); font: 10px var(--font-mono); }
+.changelog-entry { display: grid; grid-template-columns: minmax(150px, .45fr) minmax(0, 1fr); gap: 45px; padding: 30px 0; border-bottom: 1px solid var(--hairline); }
+.changelog-entry aside { display: grid; align-content: start; gap: 5px; font: 10px var(--font-mono); color: var(--color-ink-soft); }
+.changelog-entry aside strong { color: var(--color-signal); font-size: 12px; }
+.changelog-entry h2 { margin: 0 0 15px; font: 400 29px var(--font-display); }
+.changelog-entry p { color: var(--color-ink-soft); font-size: 13px; }
+@media (max-width: 640px) { .status-component { grid-template-columns: minmax(0,1fr) auto; gap: 12px; } .status-bars { grid-column: 1 / -1; grid-row: 2; } .changelog-entry { grid-template-columns: 1fr; gap: 14px; } }
