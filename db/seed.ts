@@ -21,7 +21,7 @@ async function seed() {
   const chargesRows = Array.from({ length: 240 }, (_, i) => {
     const age = Math.floor((i / 240) * 90);
     const roll = (i * 37) % 100;
-    const status = (roll < 88 ? "succeeded" : roll < 95 ? "pending" : "failed") as const;
+    const status: "succeeded" | "pending" | "failed" = roll < 88 ? "succeeded" : roll < 95 ? "pending" : "failed";
     const createdAt = new Date(ago(age).getTime() + (i % 24) * 3_600_000);
     return {
       id: `ch_seed_${String(i + 1).padStart(4, "0")}`,
