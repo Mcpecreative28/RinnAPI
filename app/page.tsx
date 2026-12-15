@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Code2, GitBranch, Globe2, LockKeyhole, Network, QrCode, WalletCards } from "lucide-react";
+import { count, desc, eq } from "drizzle-orm";
+import { ArrowRight, ArrowUpRight, Code2, GitBranch, LockKeyhole, Network, QrCode, WalletCards } from "lucide-react";
+import { db } from "@/db";
+import { charges, changelogEntries, statusChecks } from "@/db/schema";
+
+export const dynamic = "force-dynamic";
 
 const features = [
   { n: "01", icon: QrCode, title: "QRIS dalam satu alur", body: "Terima pembayaran QRIS melalui satu pola integrasi dan lifecycle transaksi yang konsisten." },
@@ -10,7 +15,20 @@ const features = [
   { n: "06", icon: LockKeyhole, title: "Kontrol akses", body: "API key terpisah untuk test dan live, dengan hash di sisi penyimpanan." },
 ];
 
-export default function HomePage() {
+async function getOverview() {
+  try {
+    const [total] = await db.select({ value: count() }).from(charges);
+    const [succeeded] = await db.select({ value: count() }).from(charges).where(eq(charges.status, "succeeded"));
+    const [checks] = await db.select({ value: count() }).from(statusChecks);
+    const latest = await db.select({ version: changelogEntries.version, title: changelogEntries.title }).from(changelogEntries).orderBy(desc(changelogEntries.releasedAt)).limit(3);
+    return { total: total.value, success: total.value ? (succeeded.value / total.value) * 100 : 0, checks: checks.value, latest, connected: true };
+  } catch {
+    return { total: null, success: null, checks: null, latest: [], connected: false };
+  }
+}
+
+export default async function HomePage() {
+  const overview = await getOverview();
   return (
     <main id="main">
       <section className="hero">
@@ -38,7 +56,7 @@ export default function HomePage() {
               <div>&nbsp;&nbsp;"method": "qris"</div>
               <div className="muted">{"}"}</div>
             </div>
-            <div className="terminal-result"><span>RESPONSE / 201 CREATED</span><strong>charge_created</strong></div>
+            <div className="terminal-result"><span>RESPONSE / EXAMPLE</span><strong>201 CREATED</strong></div>
           </div>
         </div>
       </section>
@@ -47,13 +65,13 @@ export default function HomePage() {
         <div className="container-shell">
           <div className="section-head">
             <div><div className="eyebrow" style={{ color: "var(--color-on-void-soft)" }}>PLATFORM OVERVIEW</div><h2 className="display-2" style={{ marginTop: 20 }}>Satu integrasi.<br/>Banyak jalur transaksi.</h2></div>
-            <p>RinnAPI sedang dibangun. Metrik produksi dan uptime akan ditampilkan setelah layanan serta pencatatan operasional aktif.</p>
+            <p>{overview.connected ? "Angka dihitung dari database workspace dan data operasional yang tercatat." : "Database belum terhubung. Metrik akan muncul setelah Neon dikonfigurasi dan data tersedia."}</p>
           </div>
           <div className="metric-grid">
-            <div className="metric"><strong>4</strong><span>Kelompok metode pembayaran</span></div>
-            <div className="metric"><strong>1</strong><span>API surface</span></div>
-            <div className="metric"><strong>24/7</strong><span>Desain observabilitas</span></div>
-            <div className="metric"><strong>v0.1</strong><span>Foundation release</span></div>
+            <div className="metric"><strong>{overview.total === null ? "—" : overview.total.toLocaleString("id-ID")}</strong><span>Charge tercatat</span></div>
+            <div className="metric"><strong>{overview.success === null ? "—" : `${overview.success.toFixed(1)}%`}</strong><span>Charge succeeded</span></div>
+            <div className="metric"><strong>{overview.checks === null ? "—" : overview.checks.toLocaleString("id-ID")}</strong><span>Status checks tersimpan</span></div>
+            <div className="metric"><strong>{overview.connected ? "LIVE DATA" : "OFFLINE"}</strong><span>Koneksi database</span></div>
           </div>
         </div>
       </section>
@@ -71,13 +89,28 @@ export default function HomePage() {
       </section>
 
       <section className="section-paper" style={{ paddingTop: 0 }}>
+        <div className="container-shell quickstart-grid">
+          <div><div className="eyebrow">FIRST REQUEST</div><h2 className="display-2" style={{ marginTop: 18 }}>Mulai dengan satu request.</h2><p style={{ maxWidth: "48ch", color: "var(--color-ink-soft)", fontSize: 13 }}>Buat API key test, lalu kirim request charge dari backend milikmu. Secret tidak boleh ditaruh di browser publik.</p><Link href="/docs/intro" className="text-link">Buka quickstart <ArrowRight size={15}/></Link></div>
+          <div className="quickstart-code"><div className="terminal-top"><span>NODE.JS / FETCH</span><span>TEST MODE</span></div><pre><code>{`const response = await fetch(\n  "/api/v1/charges",\n  {\n    method: "POST",\n    headers: {\n      Authorization: "Bearer sk_test_...",\n      "Idempotency-Key": "order_123",\n      "Content-Type": "application/json"\n    },\n    body: JSON.stringify({\n      amount: 125000,\n      currency: "IDR",\n      method: "qris"\n    })\n  }\n);\n\nconst result = await response.json();`}</code></pre></div>
+        </div>
+      </section>
+
+      <section className="section-void">
         <div className="container-shell">
-          <div className="cta-band">
-            <div><div className="eyebrow">START IN TEST MODE</div><h2 className="display-2" style={{ marginTop: 16, fontSize: "clamp(2rem, 4vw, 3.6rem)" }}>Mulai dari satu request.</h2><p style={{ color: "var(--color-ink-soft)", fontSize: 13, maxWidth: "48ch" }}>Buat akun, ambil API key test, lalu ikuti quickstart sebelum menghubungkan sistem pembayaran.</p></div>
-            <Link href="/docs" className="button button-dark">Buka quickstart <ArrowUpRight size={16}/></Link>
+          <div className="section-head"><div><div className="eyebrow" style={{ color: "var(--color-on-void-soft)" }}>COMMERCIAL MODEL</div><h2 className="display-2" style={{ marginTop: 18 }}>Pilih tahap integrasi.</h2></div><p>Harga transaksi belum dipublikasikan. Paket di bawah menjelaskan cakupan layanan, bukan tarif final.</p></div>
+          <div className="pricing-grid">
+            {[["Developer","Evaluasi dan integrasi awal","Test API, dokumentasi, dan workspace developer"],["Growth","Operasional bisnis berkembang","Monitoring, webhook, dan dukungan integrasi"],["Enterprise","Kebutuhan operasional khusus","SLA, rekonsiliasi, dan pembahasan volume"]].map(([name,desc,detail])=><article className="pricing-card" key={name}><div className="eyebrow">{name.toUpperCase()}</div><h3>{desc}</h3><p>{detail}</p><Link href="/pricing" className="text-link">Lihat cakupan <ArrowRight size={14}/></Link></article>)}
           </div>
         </div>
       </section>
+
+      <section className="section-paper">
+        <div className="container-shell">
+          <div className="section-head"><div><div className="eyebrow">LATEST RELEASES</div><h2 className="display-2" style={{ marginTop: 18 }}>Perubahan yang tercatat.</h2></div><Link href="/changelog" className="text-link">Semua changelog <ArrowRight size={14}/></Link></div>
+          {overview.latest.length ? <div className="simple-list">{overview.latest.map(item=><Link key={item.version} href="/changelog"><span className="eyebrow">{item.version}</span><span style={{ flex: 1, marginLeft: 20 }}>{item.title}</span><ArrowUpRight size={15}/></Link>)}</div> : <p style={{ color: "var(--color-ink-soft)", fontSize: 13 }}>Belum ada rilis yang tersimpan. Jalankan seed development untuk memuat entri awal.</p>}
+        </div>
+      </section>
+      <section className="section-paper" style={{ paddingTop: 0 }}><div className="container-shell"><div className="cta-band"><div><div className="eyebrow">DEVELOPER ACCESS</div><h2 className="display-2" style={{ marginTop: 16, fontSize: "clamp(2rem, 4vw, 3.6rem)" }}>Siapkan integrasi pertamamu.</h2><p style={{ color: "var(--color-ink-soft)", fontSize: 13, maxWidth: "48ch" }}>Buat workspace developer dan mulai dari lingkungan test.</p></div><Link href="/signup" className="button button-dark">Buat workspace <ArrowUpRight size={16}/></Link></div></div></section>
     </main>
   );
 }
