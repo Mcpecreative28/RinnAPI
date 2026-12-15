@@ -229,3 +229,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .pricing-card p { flex: 1; color: var(--color-on-void-soft); font-size: 12px; }
 .pricing-card .text-link { color: var(--color-on-void); }
 @media (max-width: 760px) { .quickstart-grid { grid-template-columns: 1fr; } .pricing-grid { grid-template-columns: 1fr; } .pricing-card { min-height: 190px; } }
+
+.quickstart-tabs { display: flex; gap: 5px; padding-bottom: 14px; border-bottom: 1px solid oklch(0.94 0.006 80 / .16); }
+.quickstart-tabs button { min-width: 54px; min-height: 36px; padding: 0 10px; color: var(--color-on-void-soft); font: 10px var(--font-mono); text-transform: uppercase; }
+.quickstart-tabs button.active { color: var(--color-on-void); border-bottom: 1px solid var(--color-signal); }
