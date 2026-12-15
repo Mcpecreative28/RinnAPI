@@ -97,6 +97,13 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="section-paper" style={{ paddingTop: 0 }}>
+        <div className="container-shell">
+          <div className="section-head"><div><div className="eyebrow">API PLAYGROUND</div><h2 className="display-2" style={{ marginTop: 18 }}>Coba endpoint secara langsung.</h2></div><p>Gunakan API key test untuk mengirim request ke backend RinnAPI pada domain ini.</p></div>
+          <EndpointExplorer/>
+        </div>
+      </section>
+
       <section className="section-void">
         <div className="container-shell">
           <div className="section-head"><div><div className="eyebrow" style={{ color: "var(--color-on-void-soft)" }}>COMMERCIAL MODEL</div><h2 className="display-2" style={{ marginTop: 18 }}>Pilih tahap integrasi.</h2></div><p>Harga transaksi belum dipublikasikan. Paket di bawah menjelaskan cakupan layanan, bukan tarif final.</p></div>
