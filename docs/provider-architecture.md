@@ -137,4 +137,7 @@ Each adapter must have:
 ## Reference research
 
 - [Rute Bayar](https://github.com/pendig/rute-bayar) is a useful open-source reference for Indonesian payment-provider adapters, webhook verification, status normalization, reconciliation, and sandbox evidence. RinnAPI should follow the architectural separation, not copy its implementation.
+- [Hyperswitch](https://github.com/juspay/hyperswitch) is a larger Apache-2.0 payments orchestration platform. Its modular connector architecture, routing, retry/recovery, reconciliation, and separation of vault/encryption concerns are useful long-term references. It is Rust-based and much larger than the current RinnAPI foundation; a wholesale rewrite is not justified at this stage.
+- [Midtrans Node.js SDK](https://github.com/Midtrans/midtrans-nodejs-client) is the official Node client (MIT). Prefer it or the official provider API documentation for Midtrans-specific request/response contracts instead of inventing payloads.
+- [Xendit Node SDK](https://github.com/xendit/xendit-node) is the official TypeScript/Node SDK. Use it for the current Xendit API surface and product-specific types.
 - [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) is a separate AI/LLM gateway. Its unified API surface, provider routing, failover, encrypted credentials, and usage tracking are useful general API design references, but its provider logic is unrelated to payments.
