@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { db } from "@/db";
-import { webhookEndpoints } from "@/db/schema";
+import { webhookDeliveries, webhookEndpoints } from "@/db/schema";
 import { apiError, apiSuccess } from "@/lib/api-response";
 import { authenticateApiKey } from "@/lib/api-auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -45,8 +45,10 @@ export async function POST(request: Request) {
   const signature = createHmac("sha256", endpoint.secret).update(payload).digest("hex");
   try {
     const response = await fetch(endpoint.url, { method: "POST", headers: { "Content-Type": "application/json", "X-RinnAPI-Signature": signature }, body: payload, signal: AbortSignal.timeout(8000), redirect: "manual" });
+    await db.insert(webhookDeliveries).values({ id: `whd_${randomUUID().replaceAll("-", "").slice(0, 24)}`, endpointId: endpoint.id, eventType: parsed.data.event_type, payload: JSON.parse(payload), statusCode: response.status, attempts: 1, nextRetryAt: response.ok ? null : new Date(Date.now() + 60_000) });
     return apiSuccess({ delivered: response.ok, status_code: response.status, signature }, 200, { "X-RateLimit-Remaining": String(limit.remaining) });
   } catch {
+    await db.insert(webhookDeliveries).values({ id: `whd_${randomUUID().replaceAll("-", "").slice(0, 24)}`, endpointId: endpoint.id, eventType: parsed.data.event_type, payload: JSON.parse(payload), statusCode: null, attempts: 1, nextRetryAt: new Date(Date.now() + 60_000) });
     return apiSuccess({ delivered: false, status_code: null, message: "Endpoint tidak merespons. Periksa URL dan coba kembali." }, 200, { "X-RateLimit-Remaining": String(limit.remaining) });
   }
 }
