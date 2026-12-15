@@ -36,7 +36,7 @@ export function verifyMidtransSignature(notification: MidtransNotification, sign
   const grossAmount = notification.gross_amount;
   const signature = notification.signature_key;
   if (!signatureSecretKey || typeof orderId !== "string" || typeof statusCode !== "string" || typeof grossAmount !== "string" || typeof signature !== "string" || !/^[a-f0-9]{128}$/i.test(signature)) return false;
-  const expected = createHash("sha512").update(`${orderId}${statusCode}${${grossAmount}${signatureSecretKey}`).digest();
+  const expected = createHash("sha512").update(`${orderId}${statusCode}${grossAmount}${signatureSecretKey}`).digest();
   const received = Buffer.from(signature, "hex");
   return received.length === expected.length && timingSafeEqual(received, expected);
 }
