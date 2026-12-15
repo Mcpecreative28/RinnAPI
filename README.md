@@ -2,7 +2,7 @@
 
 Payment API untuk integrasi metode pembayaran Indonesia. Repository ini berisi fondasi aplikasi Next.js, sistem desain, dan implementasi backend yang sedang dikembangkan.
 
-> **Status: foundation / development.** Jangan gunakan untuk memproses pembayaran nyata. Integrasi payment provider, settlement, compliance, dan pengujian keamanan harus selesai sebelum produksi.
+> **Status: foundation / development.** Jangan gunakan untuk memproses pembayaran nyata. Endpoint create charge dan refund saat ini sengaja mengembalikan `503 provider_not_configured` sampai adapter provider sungguhan tersedia; tidak ada transaksi atau refund palsu yang dibuat. Integrasi payment provider, settlement, compliance, dan pengujian keamanan harus selesai sebelum produksi.
 
 ## Stack
 
