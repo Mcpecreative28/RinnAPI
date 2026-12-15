@@ -92,6 +92,7 @@ Provider statuses are not interchangeable. Adapters map raw values into the norm
 Examples to validate in sandbox:
 
 - Midtrans `settlement` -> `succeeded`; `capture` is successful only when the fraud result is accepted; `pending`, `deny`, `cancel`, `expire`, `refund`, and `partial_refund` need explicit handling.
+- Midtrans notification signature verification now uses the dedicated **Signature Secret Key**. Since 28 October 2026, Midtrans documents this separately from the Server Key; do not keep using the old Server Key for new integrations. Verify the exact concatenation `order_id + status_code + gross_amount + SignatureSecretKey` with SHA-512.
 - Xendit Payment Session `ACTIVE` -> `pending`; do not assume session creation means payment completion.
 - DOKU and iPaymu mappings must be implemented only from verified product-specific callback/status contracts.
 
