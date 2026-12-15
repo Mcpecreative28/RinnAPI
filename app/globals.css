@@ -131,3 +131,23 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Reference explorer */
+.explorer-shell { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); margin-top: 30px; border: 1px solid var(--hairline); }
+.explorer-form { display: grid; align-content: start; gap: 18px; padding: 24px; background: var(--color-paper-2); }
+.explorer-form label { display: grid; gap: 7px; font: 10px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+.explorer-form input, .explorer-form select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--hairline); border-radius: 0; padding: 0 12px; background: var(--color-paper); color: var(--color-ink); font: 12px var(--font-mono); text-transform: none; }
+.explorer-form button:disabled { opacity: .45; cursor: not-allowed; }
+.explorer-note { color: var(--color-ink-soft); font-size: 11px; margin: 0; }
+.explorer-response { min-width: 0; padding: 20px; background: var(--color-void); color: var(--color-on-void); }
+.explorer-response .terminal-top button { color: inherit; }
+.explorer-response pre { min-height: 210px; max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.8 var(--font-mono); color: var(--color-on-void-soft); -webkit-overflow-scrolling: touch; }
+.reference-layout { display: grid; grid-template-columns: minmax(240px, .7fr) minmax(0, 1.5fr); gap: clamp(28px, 5vw, 72px); }
+.endpoint-row { display: flex; align-items: start; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--hairline); }
+.endpoint-row > div { display: grid; gap: 5px; min-width: 0; }
+.endpoint-row strong { font-size: 12px; font-weight: 600; }
+.endpoint-row code { font: 10px var(--font-mono); color: var(--color-ink-soft); overflow-wrap: anywhere; }
+.method { min-width: 40px; padding: 3px 5px; text-align: center; font: 9px var(--font-mono); background: var(--color-paper-2); }
+.method-post { color: var(--color-signal); }
+.method-get { color: var(--color-ink-soft); }
+@media (max-width: 760px) { .reference-layout, .explorer-shell { grid-template-columns: minmax(0,1fr); } .explorer-form { padding: 18px; } .explorer-response { padding: 16px; } }
