@@ -10,7 +10,7 @@ export const auth = betterAuth({
     schema: { user: users, session: sessions, account: accounts, verification: verifications },
   }),
   emailAndPassword: { enabled: true, requireEmailVerification: true },
-  sendVerificationEmail: async ({ user, url }) => {
+  sendVerificationEmail: async ({ user, url }: { user: { email: string }; url: string }) => {
     if (!env.RESEND_API_KEY || !env.AUTH_EMAIL_FROM) throw new Error("RESEND_API_KEY dan AUTH_EMAIL_FROM wajib diatur untuk verifikasi email.");
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
