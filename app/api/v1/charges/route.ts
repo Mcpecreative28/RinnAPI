@@ -1,8 +1,7 @@
-import { createHash, randomUUID } from "node:crypto";
 import { and, desc, eq, lt, or } from "drizzle-orm";
 import { db } from "@/db";
-import { charges, customers } from "@/db/schema";
-import { createChargeSchema, listChargesSchema } from "@/lib/validators";
+import { charges } from "@/db/schema";
+import { listChargesSchema } from "@/lib/validators";
 import { apiError, apiSuccess } from "@/lib/api-response";
 import { authenticateApiKey } from "@/lib/api-auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -14,31 +13,7 @@ export async function POST(request: Request) {
   if (!auth) return apiError("invalid_api_key", "API key tidak valid atau sudah dicabut. Periksa Authorization Bearer.", 401);
   const limit = await enforceRateLimit(auth.id);
   if (limit.response) return limit.response;
-  const idempotencyKey = request.headers.get("idempotency-key");
-  if (!idempotencyKey || idempotencyKey.length > 255) return apiError("invalid_request", "Header Idempotency-Key wajib diisi dengan nilai maksimal 255 karakter.", 400);
-  const body = await request.json().catch(() => null);
-  const parsed = createChargeSchema.safeParse(body);
-  if (!parsed.success) return apiError("invalid_request", "Body tidak valid. Periksa amount, currency, method, dan metadata.", 400);
-  if (parsed.data.customer_id) {
-    const [customer] = await db.select({ id: customers.id }).from(customers).where(and(eq(customers.id, parsed.data.customer_id), eq(customers.userId, auth.userId))).limit(1);
-    if (!customer) return apiError("invalid_request", "customer_id tidak ditemukan pada akun ini. Gunakan customer milik workspace yang sama.", 400);
-  }
-  const bodyHash = createHash("sha256").update(JSON.stringify(parsed.data)).digest("hex");
-  const [existing] = await db.select().from(charges).where(and(eq(charges.userId, auth.userId), eq(charges.idempotencyKey, idempotencyKey))).limit(1);
-  if (existing) {
-    const existingHash = createHash("sha256").update(JSON.stringify({ amount: existing.amount, currency: existing.currency, method: existing.method, customer_id: existing.customerId ?? undefined, metadata: existing.metadata })).digest("hex");
-    if (existingHash !== bodyHash) return apiError("idempotency_conflict", "Idempotency-Key sudah digunakan untuk payload berbeda. Gunakan key baru.", 409);
-    return apiSuccess({ id: existing.id, amount: existing.amount, currency: existing.currency, method: existing.method, status: existing.status, qr_url: existing.qrUrl, created_at: existing.createdAt }, 200, { "X-RateLimit-Remaining": String(limit.remaining) });
-  }
-  // Fail closed until a real provider adapter is configured; never create a fake pending payment.
-  return apiError("provider_not_configured", "Belum ada payment provider aktif. Charge tidak dibuat dan tidak ada dana yang diproses.", 503);
-  const id = `ch_${randomUUID().replaceAll("-", "").slice(0, 24)}`;
-  const [created] = await db.insert(charges).values({
-    id, userId: auth.userId, customerId: parsed.data.customer_id ?? null,
-    amount: parsed.data.amount, currency: parsed.data.currency, method: parsed.data.method,
-    status: "pending", idempotencyKey, metadata: parsed.data.metadata,
-  }).returning();
-  return apiSuccess({ id: created.id, amount: created.amount, currency: created.currency, method: created.method, status: created.status, qr_url: created.qrUrl, created_at: created.createdAt }, 201, { "X-RateLimit-Remaining": String(limit.remaining) });
+  return apiError("provider_not_configured", "Belum ada payment provider aktif. Charge tidak dibuat dan tidak ada dana yang diproses.", 503, { "X-RateLimit-Remaining": String(limit.remaining) });
 }
 
 export async function GET(request: Request) {
