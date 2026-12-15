@@ -86,7 +86,7 @@ export const charges = pgTable("charges", {
   paidAt: timestamp("paid_at", { withTimezone: true }),
 }, (table) => [
   uniqueIndex("charges_idempotency_unique").on(table.userId, table.idempotencyKey),
-  index("charges_user_created_idx").on(table.userId, table.createdAt),
+  index("charges_user_created_idx").on(table.userId, table.createdAt.desc()),
 ]);
 
 export const refunds = pgTable("refunds", {
