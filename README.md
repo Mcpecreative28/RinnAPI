@@ -35,6 +35,10 @@ Buka http://localhost:3000.
 
 Lihat `.env.example`. `DATABASE_URL` harus berasal dari project Neon milikmu. OAuth credentials opsional saat pengembangan awal. Untuk pendaftaran dengan verifikasi email, isi `RESEND_API_KEY` dan `AUTH_EMAIL_FROM` menggunakan domain pengirim yang sudah diverifikasi di Resend. Untuk membuat webhook, isi `WEBHOOK_SECRET_ENCRYPTION_KEY` dengan 32 byte acak dalam format hex (`openssl rand -hex 32`). Secret webhook baru dienkripsi AES-256-GCM sebelum disimpan.
 
+## Payment provider architecture
+
+Lihat [`docs/provider-architecture.md`](./docs/provider-architecture.md) untuk kontrak adapter, lifecycle transaksi, webhook, idempotency, reconciliation, dan roadmap provider. Integrasi provider nyata belum aktif; endpoint tidak boleh dianggap memindahkan dana.
+
 ## Database
 
 ```bash
