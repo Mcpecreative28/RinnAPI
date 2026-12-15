@@ -20,7 +20,7 @@
   --font-mono: var(--font-jetbrains);
 }
 
-:root { color-scheme: light; --hairline: oklch(0.18 0.012 80 / .13); }
+:root { color-scheme: light; --font-display: var(--font-instrument); --font-sans: var(--font-inter); --font-mono: var(--font-jetbrains); --hairline: oklch(0.18 0.012 80 / .13); }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--color-paper); }
 body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans), sans-serif; font-size: 16px; line-height: 1.6; }
