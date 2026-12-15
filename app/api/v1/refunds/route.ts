@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sum } from "drizzle-orm";
 import { db } from "@/db";
 import { charges, refunds } from "@/db/schema";
 import { apiError, apiSuccess } from "@/lib/api-response";
@@ -21,8 +21,10 @@ export async function POST(request: Request) {
   if (!charge) return apiError("resource_not_found", "Charge tidak ditemukan untuk akun ini.", 404);
   if (charge.status !== "succeeded") return apiError("invalid_charge_state", "Charge belum berhasil atau tidak dapat direfund.", 409);
   const amount = parsed.data.amount ?? charge.amount;
-  if (amount > charge.amount) return apiError("invalid_request", "Nilai refund melebihi nilai charge.", 400);
+  const [priorRefunds] = await db.select({ total: sum(refunds.amount) }).from(refunds).where(eq(refunds.chargeId, charge.id));
+  const refundedBefore = Number(priorRefunds.total ?? 0);
+  if (amount + refundedBefore > charge.amount) return apiError("invalid_request", "Total refund melebihi nilai charge. Periksa refund sebelumnya.", 400);
   const [refund] = await db.insert(refunds).values({ id: `rf_${randomUUID().replaceAll("-", "").slice(0, 24)}`, chargeId: charge.id, amount, reason: parsed.data.reason }).returning();
-  if (amount === charge.amount) await db.update(charges).set({ status: "refunded" }).where(eq(charges.id, charge.id));
+  if (amount + refundedBefore === charge.amount) await db.update(charges).set({ status: "refunded" }).where(eq(charges.id, charge.id));
   return apiSuccess(refund, 201, { "X-RateLimit-Remaining": String(limit.remaining) });
 }
