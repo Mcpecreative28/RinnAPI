@@ -30,7 +30,7 @@ test("rejects tampered ciphertext", () => {
   process.env.WEBHOOK_SECRET_ENCRYPTION_KEY = testKey;
   const encrypted = encryptWebhookSecret("secret");
   const parts = encrypted.split(".");
-  parts[3] = `${parts[3].slice(0, -1)}A`;
+  parts[3] = `${parts[3][0] === "A" ? "B" : "A"}${parts[3].slice(1)}`;
   assert.throws(() => decryptWebhookSecret(parts.join(".")));
 });
 
