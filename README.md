@@ -33,11 +33,11 @@ Buka http://localhost:3000.
 
 ## Environment
 
-Lihat `.env.example`. `DATABASE_URL` harus berasal dari project Neon milikmu. OAuth credentials opsional saat pengembangan awal. Untuk pendaftaran dengan verifikasi email, isi `RESEND_API_KEY` dan `AUTH_EMAIL_FROM` menggunakan domain pengirim yang sudah diverifikasi di Resend. Untuk membuat webhook, isi `WEBHOOK_SECRET_ENCRYPTION_KEY` dengan 32 byte acak dalam format hex (`openssl rand -hex 32`). Secret webhook baru dienkripsi AES-256-GCM sebelum disimpan.
+Lihat `.env.example`. `DATABASE_URL` harus berasal dari project Neon milikmu. OAuth credentials opsional saat pengembangan awal. Untuk pendaftaran dengan verifikasi email, isi `RESEND_API_KEY` dan `AUTH_EMAIL_FROM` menggunakan domain pengirim yang sudah diverifikasi di Resend. Untuk membuat webhook, isi `WEBHOOK_SECRET_ENCRYPTION_KEY` dengan 32 byte acak dalam format hex (`openssl rand -hex 32`). Secret webhook baru dienkripsi AES-256-GCM sebelum disimpan. Untuk koneksi payment provider milik merchant, isi `PROVIDER_CREDENTIALS_ENCRYPTION_KEY` dengan kunci acak 32 byte yang berbeda; kredensial Midtrans/Xendit dienkripsi AES-256-GCM dan tidak pernah dikembalikan oleh API. Kredensial milik platform (opsional) menggunakan variabel `MIDTRANS_*` dan `XENDIT_*` di environment server.
 
 ## Payment provider architecture
 
-Lihat [`docs/provider-architecture.md`](./docs/provider-architecture.md) untuk kontrak adapter, lifecycle transaksi, webhook, idempotency, reconciliation, dan roadmap provider. Integrasi provider nyata belum aktif; endpoint tidak boleh dianggap memindahkan dana.
+Lihat [`docs/provider-architecture.md`](./docs/provider-architecture.md) untuk kontrak adapter, lifecycle transaksi, webhook, idempotency, reconciliation, dan roadmap provider. Keputusan credential ownership adalah hybrid: kredensial platform di environment server dan kredensial merchant terenkripsi di database. Registry credential sudah tersedia, tetapi adapter provider nyata belum aktif; endpoint charge/refund tidak boleh dianggap memindahkan dana.
 
 ## Database
 

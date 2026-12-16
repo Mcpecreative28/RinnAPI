@@ -3,6 +3,8 @@ import { pgTable, pgEnum, text, timestamp, integer, boolean, jsonb, date, numeri
 export const chargeMethod = pgEnum("charge_method", ["qris", "card", "va", "ewallet"]);
 export const chargeStatus = pgEnum("charge_status", ["pending", "succeeded", "failed", "refunded"]);
 export const statusState = pgEnum("status_state", ["ok", "degraded", "down"]);
+export const paymentProvider = pgEnum("payment_provider", ["midtrans", "xendit"]);
+export const providerAccountMode = pgEnum("provider_account_mode", ["test", "live"]);
 
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
@@ -162,3 +164,20 @@ export const rateLimits = pgTable("rate_limits", {
   windowStartedAt: timestamp("window_started_at", { withTimezone: true }).notNull(),
   requestCount: integer("request_count").notNull().default(0),
 }, (table) => [uniqueIndex("rate_limits_key_window_unique").on(table.apiKeyId, table.windowStartedAt)]);
+
+
+// Merchant-owned provider connections. Credential payloads are AES-256-GCM ciphertext only.
+export const providerAccounts = pgTable("provider_accounts", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  provider: paymentProvider("provider").notNull(),
+  label: text("label").notNull(),
+  mode: providerAccountMode("mode").notNull().default("test"),
+  credentialsCiphertext: text("credentials_ciphertext").notNull(),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("provider_accounts_user_provider_idx").on(table.userId, table.provider),
+  index("provider_accounts_user_active_idx").on(table.userId, table.active),
+]);
