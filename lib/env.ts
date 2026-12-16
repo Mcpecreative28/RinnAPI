@@ -11,6 +11,15 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   AUTH_EMAIL_FROM: z.string().min(3).optional(),
   WEBHOOK_SECRET_ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/).optional().or(z.literal("")),
+  PROVIDER_CREDENTIALS_ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/).optional().or(z.literal("")),
+  // Optional platform-owned provider credentials. Merchant-owned credentials live encrypted in Postgres.
+  MIDTRANS_SERVER_KEY: z.string().optional(),
+  MIDTRANS_CLIENT_KEY: z.string().optional(),
+  MIDTRANS_SIGNATURE_KEY: z.string().optional(),
+  MIDTRANS_IS_PRODUCTION: z.enum(["true", "false"]).optional(),
+  XENDIT_SECRET_KEY: z.string().optional(),
+  XENDIT_WEBHOOK_TOKEN: z.string().optional(),
+  XENDIT_IS_PRODUCTION: z.enum(["true", "false"]).optional(),
 });
 
 export const env = envSchema.parse({
@@ -24,4 +33,12 @@ export const env = envSchema.parse({
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   AUTH_EMAIL_FROM: process.env.AUTH_EMAIL_FROM,
   WEBHOOK_SECRET_ENCRYPTION_KEY: process.env.WEBHOOK_SECRET_ENCRYPTION_KEY,
+  PROVIDER_CREDENTIALS_ENCRYPTION_KEY: process.env.PROVIDER_CREDENTIALS_ENCRYPTION_KEY,
+  MIDTRANS_SERVER_KEY: process.env.MIDTRANS_SERVER_KEY,
+  MIDTRANS_CLIENT_KEY: process.env.MIDTRANS_CLIENT_KEY,
+  MIDTRANS_SIGNATURE_KEY: process.env.MIDTRANS_SIGNATURE_KEY,
+  MIDTRANS_IS_PRODUCTION: process.env.MIDTRANS_IS_PRODUCTION,
+  XENDIT_SECRET_KEY: process.env.XENDIT_SECRET_KEY,
+  XENDIT_WEBHOOK_TOKEN: process.env.XENDIT_WEBHOOK_TOKEN,
+  XENDIT_IS_PRODUCTION: process.env.XENDIT_IS_PRODUCTION,
 });
