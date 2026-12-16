@@ -156,7 +156,6 @@ export function createMidtransProvider(config: MidtransConfig): PaymentProvider 
       const rawStatus = stringValue(notification.transaction_status);
       const status = mapMidtransStatus(rawStatus, notification.fraud_status);
       if (!paymentReference || !rawStatus || !status) return null;
-      const transactionId = stringValue(notification.transaction_id) ?? paymentReference;
       const eventId = createHash("sha256").update(input.rawBody).digest("hex");
       const occurredAt = stringValue(notification.transaction_time);
       return {
