@@ -14,7 +14,7 @@ export function isProviderCredentialEncryptionConfigured() {
   return Boolean(process.env.PROVIDER_CREDENTIALS_ENCRYPTION_KEY && /^[a-fA-F0-9]{64}$/.test(process.env.PROVIDER_CREDENTIALS_ENCRYPTION_KEY));
 }
 
-export function encryptProviderCredentials(credentials: Record<string, string>) {
+export function encryptProviderCredentials(credentials: object) {
   const nonce = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key(), nonce);
   const ciphertext = Buffer.concat([cipher.update(JSON.stringify(credentials), "utf8"), cipher.final()]);
