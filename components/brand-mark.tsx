@@ -11,15 +11,15 @@ export function BrandMark({ className, title = "RinnAPI" }: BrandMarkProps) {
       fill="none"
       className={cn("shrink-0", className)}
     >
-      <path d="M10 17h13.8c6.1 0 9.4 3.1 9.4 8.1s-3.5 8.1-9.4 8.1H17v14.8" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round"/>
-      <path d="M54 47H40.2c-6.1 0-9.4-3.1-9.4-8.1s3.5-8.1 9.4-8.1H47V16" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round"/>
-      <path d="M17 17l30 30" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round"/>
-      <path d="M25.5 25.5l13 13" stroke="currentColor" strokeWidth="1.5" opacity=".35"/>
-      <circle cx="32" cy="32" r="5.2" fill="currentColor"/>
-      <circle cx="32" cy="32" r="9.1" stroke="currentColor" strokeWidth="1" opacity=".24"/>
-      <path d="M10 12.5h6M47.5 51.5h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity=".55"/>
-      <circle cx="10" cy="17" r="2.2" fill="currentColor"/>
-      <circle cx="54" cy="47" r="2.2" fill="currentColor"/>
+      <path d="M12 13H25C32 13 36 17 36 24C36 30 32 34 25 34H18V51" stroke="currentColor" strokeWidth="4" strokeLinecap="square" strokeLinejoin="round"/>
+      <path d="M18 51H31C38 51 42 47 42 40C42 34 38 30 31 30H27" stroke="currentColor" strokeWidth="4" strokeLinecap="square" strokeLinejoin="round"/>
+      <path d="M36 24H51V13" stroke="currentColor" strokeWidth="4" strokeLinecap="square" strokeLinejoin="round"/>
+      <path d="M42 40H51V51" stroke="currentColor" strokeWidth="4" strokeLinecap="square" strokeLinejoin="round"/>
+      <path d="M27 30L36 24" stroke="#ed633c" strokeWidth="4" strokeLinecap="round"/>
+      <circle cx="27" cy="30" r="4.5" fill="#ed633c"/>
+      <circle cx="12" cy="13" r="2.5" fill="currentColor"/>
+      <circle cx="51" cy="13" r="2.5" fill="currentColor"/>
+      <circle cx="51" cy="51" r="2.5" fill="currentColor"/>
     </svg>
   );
 }
