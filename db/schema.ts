@@ -71,6 +71,32 @@ export const customers = pgTable("customers", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [uniqueIndex("customers_user_email_unique").on(table.userId, table.email)]);
 
+export const platformProviderAccounts = pgTable("platform_provider_accounts", {
+  id: text("id").primaryKey(),
+  provider: text("provider").notNull(),
+  environment: text("environment").notNull(),
+  encryptedCredentials: text("encrypted_credentials").notNull(),
+  enabledMethods: jsonb("enabled_methods").$type<string[]>().notNull().default([]),
+  active: boolean("active").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [uniqueIndex("platform_provider_environment_unique").on(table.provider, table.environment)]);
+
+export const merchantProviderAccounts = pgTable("merchant_provider_accounts", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  provider: text("provider").notNull(),
+  environment: text("environment").notNull(),
+  encryptedCredentials: text("encrypted_credentials").notNull(),
+  enabledMethods: jsonb("enabled_methods").$type<string[]>().notNull().default([]),
+  active: boolean("active").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("merchant_provider_environment_unique").on(table.userId, table.provider, table.environment),
+  index("merchant_provider_accounts_user_active_idx").on(table.userId, table.active),
+]);
+
 export const charges = pgTable("charges", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -81,6 +107,11 @@ export const charges = pgTable("charges", {
   status: chargeStatus("status").notNull().default("pending"),
   idempotencyKey: text("idempotency_key").notNull(),
   qrUrl: text("qr_url"),
+  provider: text("provider"),
+  providerAccountId: text("provider_account_id"),
+  providerReference: text("provider_reference"),
+  checkoutUrl: text("checkout_url"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
   metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   paidAt: timestamp("paid_at", { withTimezone: true }),
@@ -88,6 +119,18 @@ export const charges = pgTable("charges", {
   uniqueIndex("charges_idempotency_unique").on(table.userId, table.idempotencyKey),
   index("charges_user_created_idx").on(table.userId, table.createdAt.desc()),
 ]);
+
+export const providerEvents = pgTable("provider_events", {
+  id: text("id").primaryKey(),
+  provider: text("provider").notNull(),
+  providerEventId: text("provider_event_id").notNull(),
+  providerReference: text("provider_reference"),
+  chargeId: text("charge_id").references(() => charges.id, { onDelete: "set null" }),
+  rawStatus: text("raw_status").notNull(),
+  normalizedStatus: text("normalized_status"),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  processedAt: timestamp("processed_at", { withTimezone: true }),
+}, (table) => [uniqueIndex("provider_events_provider_event_unique").on(table.provider, table.providerEventId)]);
 
 export const refunds = pgTable("refunds", {
   id: text("id").primaryKey(),
