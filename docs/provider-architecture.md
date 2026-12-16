@@ -143,3 +143,23 @@ Each adapter must have:
 - [Midtrans Node.js SDK](https://github.com/Midtrans/midtrans-nodejs-client) is the official Node client (MIT). Prefer it or the official provider API documentation for Midtrans-specific request/response contracts instead of inventing payloads.
 - [Xendit Node SDK](https://github.com/xendit/xendit-node) is the official TypeScript/Node SDK. Use it for the current Xendit API surface and product-specific types.
 - [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) is a separate AI/LLM gateway. Its unified API surface, provider routing, failover, encrypted credentials, and usage tracking are useful general API design references, but its provider logic is unrelated to payments.
+
+
+## Hybrid credential ownership (decision: C)
+
+RinnAPI supports two distinct credential scopes without mixing their trust boundaries:
+
+- **Platform-owned connections:** credentials belong to the RinnAPI operator and are provided only through server-side environment configuration. They are never stored in merchant rows. Optional environment keys are `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_SIGNATURE_KEY`, `MIDTRANS_IS_PRODUCTION`, `XENDIT_SECRET_KEY`, `XENDIT_WEBHOOK_TOKEN`, and `XENDIT_IS_PRODUCTION`.
+- **Merchant-owned connections:** each merchant can register their own Midtrans or Xendit credentials using the authenticated `/api/providers` endpoint. Credentials are encrypted with AES-256-GCM before insertion into `provider_accounts.credentials_ciphertext`; the encryption key is a dedicated `PROVIDER_CREDENTIALS_ENCRYPTION_KEY` and must not be reused for webhook secrets. List responses never return credentials. Deleting a connection removes its encrypted row.
+- **Routing policy:** a charge must explicitly resolve to one credential owner (merchant or platform) and one provider before contacting a provider. Never silently fall back to another owner/provider after a timeout or ambiguous provider response: doing so can create duplicate charges. Persist the chosen provider account and stable provider reference on the operation before enabling live traffic.
+- **Mode isolation:** test and live credentials are stored as separate connections. Live registration requires an explicit `confirmLive: true`; this is a confirmation guard, not proof that credentials are production credentials.
+
+The credential registry and encryption layer are foundation work only. Provider HTTP adapters, routing policy, webhook endpoints, reconciliation, refund ledger, and sandbox evidence remain separate release gates. Until those are implemented and tested, charge/refund routes must continue returning `503 provider_not_configured`. No platform environment credentials are enabled by default.
+
+### Merchant provider account API
+
+- `GET /api/providers` — list the authenticated merchant's provider connections (metadata only).
+- `POST /api/providers` — store a Midtrans or Xendit credential set encrypted at rest. Request bodies are accepted only over HTTPS in deployment.
+- `DELETE /api/providers?id=pva_<24 hex chars>` — permanently delete a connection belonging to the current merchant.
+
+The route never returns submitted credentials. Do not log request bodies or attach provider credentials to analytics/error reporting.
