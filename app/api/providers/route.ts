@@ -85,9 +85,9 @@ export async function DELETE(request: Request) {
   if (!session) return apiError("unauthorized", "Masuk untuk menonaktifkan koneksi provider.", 401);
   const id = new URL(request.url).searchParams.get("id");
   if (!id || !/^pva_[a-f0-9]{24}$/.test(id)) return apiError("invalid_request", "ID koneksi provider tidak valid.", 400);
-  const [updated] = await db.update(providerAccounts).set({ active: false, updatedAt: new Date() })
+  const [removed] = await db.delete(providerAccounts)
     .where(and(eq(providerAccounts.id, id), eq(providerAccounts.userId, session.user.id)))
-    .returning({ id: providerAccounts.id, active: providerAccounts.active });
-  if (!updated) return apiError("not_found", "Koneksi provider tidak ditemukan.", 404);
-  return apiSuccess({ ...updated, message: "Koneksi dinonaktifkan. Kredensial terenkripsi tetap tersimpan untuk audit dan dapat dihapus melalui pengaturan akun." });
+    .returning({ id: providerAccounts.id });
+  if (!removed) return apiError("not_found", "Koneksi provider tidak ditemukan.", 404);
+  return apiSuccess({ ...removed, deleted: true, credentialsErased: true });
 }
