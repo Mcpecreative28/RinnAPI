@@ -11,6 +11,7 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   AUTH_EMAIL_FROM: z.string().min(3).optional(),
   WEBHOOK_SECRET_ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/).optional().or(z.literal("")),
+  PROVIDER_CREDENTIALS_ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/).optional().or(z.literal("")),
 });
 
 export const env = envSchema.parse({
@@ -24,4 +25,5 @@ export const env = envSchema.parse({
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   AUTH_EMAIL_FROM: process.env.AUTH_EMAIL_FROM,
   WEBHOOK_SECRET_ENCRYPTION_KEY: process.env.WEBHOOK_SECRET_ENCRYPTION_KEY,
+  PROVIDER_CREDENTIALS_ENCRYPTION_KEY: process.env.PROVIDER_CREDENTIALS_ENCRYPTION_KEY,
 });
